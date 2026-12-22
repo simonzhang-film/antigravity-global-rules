@@ -136,15 +136,6 @@ codex login status
 
 ---
 
-## Design Rationale & Trade-Offs
-
-> **Why omit forced auto-preview servers, mandatory dual-viewport checks, forced HTML artifacts, and mandatory full-state mockups from global rules?**
-> - **Heavy actions—not rule text—cause slowdowns:** A ~650-token ruleset barely affects prompt latency (especially with prefix caching), whereas automatically spawning browser subagents or emitting 300–600 lines of standalone HTML on every edit adds 20–120s and heavy output tokens. Keeping global rules lean ensures zero overhead on backend, CLI, media, and scripting tasks; request previews or dashboards explicitly when needed.
-> - **Single global file prevents drift:** Antigravity merges rules across `~/.gemini/config/GEMINI.md` and `AGENTS.md`. Keeping everything consolidated inside `~/.gemini/config/GEMINI.md` avoids duplicate context usage and out-of-sync edits.
-> - **Explicit control over Codex quota:** Gating `codex review` behind a confirmation modal ensures you decide when to spend external review time and quota—never triggered silently on minor edits.
-
----
-
 ## Repository Structure
 
 ```text
