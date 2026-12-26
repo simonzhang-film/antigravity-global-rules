@@ -35,6 +35,8 @@
 
 ## 规则触发与协作流程
 
+### 1. 含 Codex CLI（GPT）交叉评审版（`rules/GEMINI.with-codex.md`）
+
 ```mermaid
 flowchart LR
     subgraph G1["① 常驻轻规则（每轮生效 · 零额外工具耗时）"]
@@ -51,20 +53,56 @@ flowchart LR
         CODE["代码交付复杂度评估"] --> CHK{"≥3 文件或核心/高风险改动?"}
     end
 
-    subgraph G3["③ Codex CLI 交叉评审（仅含 Codex 版）"]
-        ASK["交互确认弹窗<br/>运行评审 / 跳过交付"]
-        RUN["codex review --uncommitted<br/>或 --base branch"]
-        FIX["核实并修复 P0/P1/P2<br/>重跑检查与测试"]
+    subgraph G3["③ Codex CLI（GPT）交叉评审"]
+        ASK["交互确认弹窗：运行评审 / 跳过交付"]
+        RUN["调用本机 Codex CLI（GPT）执行 codex review"]
+        FALLBACK["断网自动回退：本地独立 git diff 复核"]
+        FIX["核实修复 P0/P1/P2 · 重跑检查与测试"]
         DONE["交付结果"]
     end
 
     G1 --> G2
+    SCRIPT --> DONE
     CHK -- "否（轻量改动）" --> DONE
     CHK -- "是（命中门槛）" --> ASK
     ASK -- "同意执行" --> RUN
     ASK -- "跳过" --> DONE
-    RUN --> FIX
+    RUN -- "正常返回" --> FIX
+    RUN -. "网络不可达" .-> FALLBACK
+    FALLBACK --> FIX
     FIX --> DONE
+```
+
+### 2. 不含 Codex CLI（GPT）标准版（`rules/GEMINI.standard.md`）
+
+```mermaid
+flowchart LR
+    subgraph S1["① 常驻轻规则（每轮生效 · 零额外工具耗时）"]
+        SR1["简体中文与自然中文命名"]
+        SR2["决策必附推荐项与理由"]
+        SR3["客观直白 · 禁止无脑迎合"]
+        SR4["界面文案克制 · 真实语境"]
+        SR5["素材只读 · UTF-8 无 BOM + LF"]
+        SR6["多语言项目同步提醒"]
+    end
+
+    subgraph S2["② 场景触发（零外部 CLI 依赖）"]
+        SCFG{"涉及配置或密钥填写?"}
+        SSCRIPT["多字段/敏感凭证：生成中文交互脚本 + chmod 600 + 校验"]
+        SDIRECT["1–2 个简单非敏感参数：对话确认后直接代写"]
+        STASK["常规开发 / 文档 / 影视与脚本任务"]
+    end
+
+    subgraph S3["③ 直接交付"]
+        SDONE["交付结果（不调用 GPT / 无外部评审开销）"]
+    end
+
+    S1 --> S2
+    SCFG -- "复杂/敏感配置" --> SSCRIPT
+    SCFG -- "简单参数" --> SDIRECT
+    SSCRIPT --> SDONE
+    SDIRECT --> SDONE
+    STASK --> SDONE
 ```
 
 ---
